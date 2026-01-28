@@ -20,10 +20,12 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
-- **Mobile**: `api/src/`, `ios/src/` or `android/src/`
-- Paths shown below assume single project - adjust based on plan.md structure
+- **.NET Clean Architecture**: Projects at solution root (Domain, Application, Infrastructure, Presentation)
+- **Tests**: Separate test project(s) - `[ProjectName].Tests/` or `[ProjectName].[Layer].Tests/`
+- **Blazor Pages**: `[ProjectName].Presentation/Components/Pages/`
+- **Services**: `[ProjectName].Application/Services/`
+- **Repositories**: `[ProjectName].Infrastructure/Repositories/`
+- Paths shown below assume .NET Clean Architecture - adjust based on plan.md structure
 
 <!-- 
   ============================================================================
@@ -48,9 +50,12 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize [language] project with [framework] dependencies
-- [ ] T003 [P] Configure linting and formatting tools
+- [ ] T001 Create Visual Studio solution (.sln) with 4 projects: Domain, Application, Infrastructure, Presentation
+- [ ] T002 Configure .NET 8 Blazor Web App template (Interactive Server, Global render mode) for Presentation
+- [ ] T003 [P] Add Entity Framework Core SQLite NuGet packages to Infrastructure
+- [ ] T004 [P] Add test framework (xUnit/NUnit/MSTest) and mocking library (Moq/NSubstitute) to test project(s)
+- [ ] T005 [P] Enable nullability in all projects (`<Nullable>enable</Nullable>`)
+- [ ] T006 [P] Set up project references: Presentation → Application → Domain; Infrastructure → Domain
 
 ---
 
@@ -62,12 +67,17 @@ description: "Task list template for feature implementation"
 
 Examples of foundational tasks (adjust based on your project):
 
-- [ ] T004 Setup database schema and migrations framework
-- [ ] T005 [P] Implement authentication/authorization framework
-- [ ] T006 [P] Setup API routing and middleware structure
-- [ ] T007 Create base models/entities that all stories depend on
-- [ ] T008 Configure error handling and logging infrastructure
-- [ ] T009 Setup environment configuration management
+- [ ] T007 Create AppDbContext in [ProjectName].Infrastructure/Data/AppDbContext.cs
+- [ ] T008 Add SQLite connection string to appsettings.json in Presentation project
+- [ ] T009 [P] Create base entity interface or abstract class (with Id, CreatedDate, ModifyDate, DeletedDate)
+- [ ] T010 [P] Implement RegisterInfrastructure extension method in Infrastructure/Extensions/
+- [ ] T011 [P] Implement RegisterApplication extension method in Application/Extensions/
+- [ ] T012 Configure dependency injection in Presentation/Program.cs (call RegisterInfrastructure, RegisterApplication)
+- [ ] T013 [P] Create Blazor Components structure: Layout/MainLayout.razor, Layout/NavMenu.razor
+- [ ] T014 [P] Set up Routes.razor, App.razor, _Imports.razor in Components/
+- [ ] T015 Implement centralized error handling infrastructure in Presentation (ErrorBoundary or global exception handler)
+- [ ] T016 Configure logging (ILogger) in Presentation/Program.cs
+- [ ] T017 Create initial EF Core migration and database
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -79,21 +89,27 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (MANDATORY per Constitution) ⚠️
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+> Per constitution: All services and repositories MUST have unit tests
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T010 [P] [US1] Unit test for [Service] in [ProjectName].Application.Tests/Services/[Service]Tests.cs
+- [ ] T011 [P] [US1] Unit test for [Repository] in [ProjectName].Infrastructure.Tests/Repositories/[Repository]Tests.cs
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T012 [P] [US1] Create [Entity1] entity in [ProjectName].Domain/Entities/[Entity1].cs (include Id, CreatedDate, ModifyDate, DeletedDate)
+- [ ] T013 [P] [US1] Create I[Entity1]Repository interface in [ProjectName].Domain/Interfaces/I[Entity1]Repository.cs
+- [ ] T014 [P] [US1] Create [Entity1]Dto in [ProjectName].Application/DTOs/[Entity1]Dto.cs
+- [ ] T015 [US1] Implement [Entity1]Repository in [ProjectName].Infrastructure/Repositories/[Entity1]Repository.cs (depends on T012, T013)
+- [ ] T016 [P] [US1] Create I[Entity1]Service interface in [ProjectName].Application/Interfaces/I[Entity1]Service.cs
+- [ ] T017 [US1] Implement [Entity1]Service in [ProjectName].Application/Services/[Entity1]Service.cs (depends on T013, T014, T016) - all methods async
+- [ ] T018 [US1] Add DbSet to AppDbContext for [Entity1] in [ProjectName].Infrastructure/Data/AppDbContext.cs
+- [ ] T019 [US1] Create Blazor page [Feature].razor in [ProjectName].Presentation/Components/Pages/ (inject I[Entity1]Service)
+- [ ] T020 [US1] Add navigation link to NavMenu.razor
+- [ ] T021 [US1] Add XML documentation to service and repository (English)
+- [ ] T022 [US1] Implement centralized error handling display in Presentation
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -105,17 +121,21 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 2 (MANDATORY per Constitution) ⚠️
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T023 [P] [US2] Unit test for [Service] in [ProjectName].Application.Tests/Services/[Service]Tests.cs
+- [ ] T024 [P] [US2] Unit test for [Repository] in [ProjectName].Infrastructure.Tests/Repositories/[Repository]Tests.cs
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T025 [P] [US2] Create [Entity] entity in [ProjectName].Domain/Entities/[Entity].cs
+- [ ] T026 [P] [US2] Create I[Entity]Repository interface in [ProjectName].Domain/Interfaces/
+- [ ] T027 [US2] Implement [Entity]Repository in [ProjectName].Infrastructure/Repositories/
+- [ ] T028 [P] [US2] Create I[Entity]Service interface in [ProjectName].Application/Interfaces/
+- [ ] T029 [US2] Implement [Entity]Service in [ProjectName].Application/Services/ (all methods async)
+- [ ] T030 [US2] Create Blazor page in [ProjectName].Presentation/Components/Pages/
+- [ ] T031 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T032 [US2] Add XML documentation (English)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -127,16 +147,20 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 3 (MANDATORY per Constitution) ⚠️
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T033 [P] [US3] Unit test for [Service] in [ProjectName].Application.Tests/Services/[Service]Tests.cs
+- [ ] T034 [P] [US3] Unit test for [Repository] in [ProjectName].Infrastructure.Tests/Repositories/[Repository]Tests.cs
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T035 [P] [US3] Create [Entity] entity in [ProjectName].Domain/Entities/[Entity].cs
+- [ ] T036 [P] [US3] Create I[Entity]Repository interface in [ProjectName].Domain/Interfaces/
+- [ ] T037 [US3] Implement [Entity]Repository in [ProjectName].Infrastructure/Repositories/
+- [ ] T038 [P] [US3] Create I[Entity]Service interface in [ProjectName].Application/Interfaces/
+- [ ] T039 [US3] Implement [Entity]Service in [ProjectName].Application/Services/ (all methods async)
+- [ ] T040 [US3] Create Blazor page in [ProjectName].Presentation/Components/Pages/
+- [ ] T041 [US3] Add XML documentation (English)
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -150,12 +174,13 @@ Examples of foundational tasks (adjust based on your project):
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
+- [ ] TXXX [P] Update documentation (README.md, architecture diagrams)
+- [ ] TXXX Code cleanup and refactoring (ensure no business logic in Blazor components)
 - [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
-- [ ] TXXX Run quickstart.md validation
+- [ ] TXXX Security review (input validation, error messages don't leak sensitive data)
+- [ ] TXXX Verify all async methods have Async suffix
+- [ ] TXXX Verify all XML documentation is in English
+- [ ] TXXX Final build validation (all projects build without warnings)
 
 ---
 
@@ -178,10 +203,13 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Within Each User Story
 
-- Tests (if included) MUST be written and FAIL before implementation
-- Models before services
-- Services before endpoints
-- Core implementation before integration
+- Tests MUST be written and FAIL before implementation (per constitution)
+- Domain entities before repository interfaces
+- Repository interfaces before repository implementations
+- Service interfaces before service implementations
+- Services before Blazor pages
+- All methods performing I/O MUST use async/await with Async suffix
+- XML documentation MUST be added to all services and repositories (English)
 - Story complete before moving to next priority
 
 ### Parallel Opportunities
@@ -198,13 +226,13 @@ Examples of foundational tasks (adjust based on your project):
 ## Parallel Example: User Story 1
 
 ```bash
-# Launch all tests for User Story 1 together (if tests requested):
-Task: "Contract test for [endpoint] in tests/contract/test_[name].py"
-Task: "Integration test for [user journey] in tests/integration/test_[name].py"
+# Launch all tests for User Story 1 together:
+Task: "Unit test for [Service] in [ProjectName].Application.Tests/Services/[Service]Tests.cs"
+Task: "Unit test for [Repository] in [ProjectName].Infrastructure.Tests/Repositories/[Repository]Tests.cs"
 
-# Launch all models for User Story 1 together:
-Task: "Create [Entity1] model in src/models/[entity1].py"
-Task: "Create [Entity2] model in src/models/[entity2].py"
+# Launch all entities for User Story 1 together:
+Task: "Create [Entity1] entity in [ProjectName].Domain/Entities/[Entity1].cs"
+Task: "Create [Entity2] entity in [ProjectName].Domain/Entities/[Entity2].cs"
 ```
 
 ---

@@ -13,25 +13,39 @@
 
 <!--
   ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
+  for the specific feature. Default values below reflect the Auto Onderhoud Blazor
+  constitution; adjust only if this feature deviates.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [single/web/mobile - determines source structure]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: .NET 8 (C# 12)  
+**Primary Framework**: Blazor Web App (Interactive Server, Global render mode)  
+**Database**: SQLite with Entity Framework Core 8  
+**Dependency Injection**: Extension methods (`RegisterInfrastructure`, `RegisterApplication`)  
+**Testing**: xUnit/NUnit/MSTest with Moq/NSubstitute for mocking  
+**Project Architecture**: Clean Architecture (Domain, Application, Infrastructure, Presentation)  
+**Performance Goals**: [Feature-specific, e.g., Page load <2s, Query response <500ms or N/A]  
+**Constraints**: [Feature-specific, e.g., Offline support, Max 100MB database size or N/A]  
+**Scale/Scope**: [Feature-specific, e.g., 10 concurrent users, 1000 maintenance records or N/A]
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Based on Auto Onderhoud Blazor Constitution v1.0.0:
+
+- [ ] **Clean Architecture**: Feature design follows Domain → Application → Infrastructure → Presentation structure
+- [ ] **Repository Pattern**: All data access goes through repository interfaces (no direct DbContext usage)
+- [ ] **Entity Base Standard**: All new entities include `Guid Id`, `CreatedDate`, `ModifyDate`, `DeletedDate`
+- [ ] **Async-First**: All I/O operations use async/await with `Async` method suffix
+- [ ] **Thin UI Layer**: No business logic in Blazor components; only service interface calls
+- [ ] **Test Coverage**: Unit tests planned for all services and repositories
+- [ ] **English Codebase**: All code, class names, methods in English; XML docs in English
+- [ ] **XML Documentation**: Public services, interfaces, repositories documented
+- [ ] **Naming Conventions**: Interfaces prefixed with `I`, DTOs suffixed with `Dto`, async methods with `Async`
+- [ ] **Error Handling**: Centralized error display planned in Presentation layer
+- [ ] **Nullability**: Enabled in all projects
+
+**Complexity Violations** (justify in Complexity Tracking section if any boxes unchecked)
 
 ## Project Structure
 
@@ -50,49 +64,62 @@ specs/[###-feature]/
 ### Source Code (repository root)
 <!--
   ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
+  for this feature. The structure shown reflects Clean Architecture for .NET 8 Blazor
+  as per constitution. Expand with actual feature-specific folders and files.
 -->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+# .NET 8 Blazor Clean Architecture (per Auto Onderhoud Constitution)
+[SolutionName].sln
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+[ProjectName].Domain/
+├── Entities/
+│   └── [FeatureEntities].cs        # e.g., Vehicle.cs, MaintenanceRecord.cs
+└── Interfaces/
+    └── [FeatureRepositories].cs     # e.g., IVehicleRepository.cs
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
+[ProjectName].Application/
+├── DTOs/
+│   └── [FeatureDtos].cs            # e.g., VehicleCreateDto.cs
+├── Interfaces/
+│   └── [FeatureServices].cs        # e.g., IVehicleService.cs
+├── Services/
+│   └── [FeatureServices].cs        # e.g., VehicleService.cs
+└── Extensions/
+    └── RegisterApplication.cs       # DI registration
 
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
+[ProjectName].Infrastructure/
+├── Data/
+│   ├── AppDbContext.cs
+│   └── Migrations/
+├── Repositories/
+│   └── [FeatureRepositories].cs    # e.g., VehicleRepository.cs
+└── Extensions/
+    └── RegisterInfrastructure.cs   # DI registration
 
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
+[ProjectName].Presentation/
+├── Components/
+│   ├── Layout/
+│   │   ├── MainLayout.razor
+│   │   └── NavMenu.razor
+│   ├── Pages/
+│   │   └── [FeaturePages].razor    # e.g., Vehicles.razor, AddMaintenance.razor
+│   ├── App.razor
+│   ├── Routes.razor
+│   └── _Imports.razor
+├── appsettings.json                # SQLite connection string here
+└── Program.cs
 
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+[ProjectName].Tests/                # Optional: separate test project
+├── Application.Tests/
+│   └── Services/
+│       └── [ServiceTests].cs       # e.g., VehicleServiceTests.cs
+└── Infrastructure.Tests/
+    └── Repositories/
+        └── [RepositoryTests].cs     # e.g., VehicleRepositoryTests.cs
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: Clean Architecture with 4 core projects (Domain, Application, Infrastructure, Presentation) plus optional test project(s). This aligns with constitution requirement for layer separation and testability.
 
 ## Complexity Tracking
 

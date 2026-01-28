@@ -1,0 +1,37 @@
+# .NET build artifacts
+bin/
+obj/
+out/
+publish/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NuGet
+packages/
+.nuget/
+
+# Test
+TestResults/
+*.trx
+
+# Temporary files
+*.tmp
+*.cache

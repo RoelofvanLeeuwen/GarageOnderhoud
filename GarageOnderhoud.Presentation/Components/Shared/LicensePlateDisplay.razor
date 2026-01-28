@@ -1,0 +1,19 @@
+@using GarageOnderhoud.Application.Interfaces
+@inject IDutchLicensePlateFormatter Formatter
+
+@if (!string.IsNullOrWhiteSpace(LicensePlate))
+{
+    <text>@Formatter.FormatForDisplay(LicensePlate)</text>
+}
+else
+{
+    <text>-</text>
+}
+
+@code {
+    /// <summary>
+    /// The license plate to display (can be normalized or already formatted).
+    /// </summary>
+    [Parameter]
+    public string LicensePlate { get; set; } = string.Empty;
+}

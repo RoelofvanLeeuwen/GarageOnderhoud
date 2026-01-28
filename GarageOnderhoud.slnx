@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="GarageOnderhoud.Application/GarageOnderhoud.Application.csproj" />
+  <Project Path="GarageOnderhoud.Domain/GarageOnderhoud.Domain.csproj" />
+  <Project Path="GarageOnderhoud.Infrastructure/GarageOnderhoud.Infrastructure.csproj" />
+  <Project Path="GarageOnderhoud.Presentation/GarageOnderhoud.Presentation.csproj" />
+  <Project Path="GarageOnderhoud.Tests/GarageOnderhoud.Tests.csproj" />
+</Solution>

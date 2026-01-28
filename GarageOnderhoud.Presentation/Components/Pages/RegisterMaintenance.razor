@@ -1,0 +1,527 @@
+@page "/onderhoud-registreren"
+@using GarageOnderhoud.Application.DTOs
+@using GarageOnderhoud.Application.Interfaces
+@using GarageOnderhoud.Application.Exceptions
+@inject IVehicleService VehicleService
+@inject IMaintenanceRecordService MaintenanceRecordService
+@inject ILogger<RegisterMaintenance> Logger
+
+<PageTitle>Onderhoud Registreren</PageTitle>
+
+<h1>Onderhoud Registreren</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- License Plate Search -->
+        <div class="mb-3">
+            <label for="licensePlateSearch" class="form-label">Kenteken</label>
+            <input type="text" 
+                   class="form-control" 
+                   id="licensePlateSearch" 
+                   @bind="searchText" 
+                   @oninput="OnLicensePlateInput"
+                   placeholder="Bijv. AB-123-CD" 
+                   autocomplete="off"
+                   disabled="@isLoadingVehicle" />
+            
+            @if (showAutocomplete && searchResults.Any())
+            {
+                <div class="autocomplete-dropdown">
+                    @foreach (var result in searchResults)
+                    {
+                        <div class="autocomplete-item" @onclick="() => SelectVehicle(result)">
+                            <strong>@result.LicensePlate</strong> - @result.Make @result.Model
+                        </div>
+                    }
+                </div>
+            }
+            else if (showAutocomplete && !searchResults.Any() && !string.IsNullOrWhiteSpace(searchText))
+            {
+                <div class="autocomplete-dropdown">
+                    <div class="autocomplete-item-empty">
+                        Geen resultaten gevonden - <a href="#" @onclick="ShowNewVehicleForm" @onclick:preventDefault>Nieuwe auto registreren</a>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- New Vehicle Registration Form -->
+        @if (showNewVehicleForm && selectedVehicleDetails == null)
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Nieuwe Auto Registreren</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@vehicleForm" OnValidSubmit="HandleCreateVehicle">
+                        <DataAnnotationsValidator />
+                        
+                        <h6>Voertuiggegevens</h6>
+                        <div class="mb-3">
+                            <label for="newLicensePlate" class="form-label">Kenteken <span class="text-danger">*</span></label>
+                            <InputText id="newLicensePlate" class="form-control" @bind-Value="vehicleForm.LicensePlate" maxlength="20" />
+                            <ValidationMessage For="@(() => vehicleForm.LicensePlate)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="make" class="form-label">Merk <span class="text-danger">*</span></label>
+                            <InputText id="make" class="form-control" @bind-Value="vehicleForm.Make" maxlength="100" />
+                            <ValidationMessage For="@(() => vehicleForm.Make)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="model" class="form-label">Model <span class="text-danger">*</span></label>
+                            <InputText id="model" class="form-control" @bind-Value="vehicleForm.Model" maxlength="100" />
+                            <ValidationMessage For="@(() => vehicleForm.Model)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="year" class="form-label">Bouwjaar <span class="text-danger">*</span></label>
+                            <InputNumber id="year" class="form-control" @bind-Value="vehicleForm.Year" />
+                            <ValidationMessage For="@(() => vehicleForm.Year)" />
+                            <small class="form-text text-muted">Tussen 1900 en @(DateTime.Now.Year + 1)</small>
+                        </div>
+
+                        <hr />
+                        <h6>Eigenaargegevens</h6>
+                        
+                        <div class="mb-3">
+                            <label for="ownerName" class="form-label">Naam <span class="text-danger">*</span></label>
+                            <InputText id="ownerName" class="form-control" @bind-Value="vehicleForm.OwnerName" maxlength="200" />
+                            <ValidationMessage For="@(() => vehicleForm.OwnerName)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ownerCity" class="form-label">Woonplaats <span class="text-danger">*</span></label>
+                            <InputText id="ownerCity" class="form-control" @bind-Value="vehicleForm.OwnerCity" maxlength="100" />
+                            <ValidationMessage For="@(() => vehicleForm.OwnerCity)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="ownerPhone" class="form-label">Telefoonnummer <span class="text-danger">*</span></label>
+                            <InputText id="ownerPhone" class="form-control" @bind-Value="vehicleForm.OwnerPhoneNumber" maxlength="20" />
+                            <ValidationMessage For="@(() => vehicleForm.OwnerPhoneNumber)" />
+                            <small class="form-text text-muted">Bijv. +31612345678</small>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(vehicleErrorMessage))
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @vehicleErrorMessage
+                            </div>
+                        }
+
+                        <button type="submit" class="btn btn-primary me-2" disabled="@isCreatingVehicle">
+                            @if (isCreatingVehicle)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            }
+                            Auto Registreren
+                        </button>
+                        <button type="button" class="btn btn-secondary" @onclick="CancelNewVehicle">Annuleren</button>
+                    </EditForm>
+                </div>
+            </div>
+        }
+
+        <!-- Vehicle Details Display -->
+        @if (selectedVehicleDetails != null)
+        {
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>Voertuiggegevens</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Kenteken:</dt>
+                        <dd class="col-sm-9">@selectedVehicleDetails.LicensePlate</dd>
+                        
+                        <dt class="col-sm-3">Merk:</dt>
+                        <dd class="col-sm-9">@selectedVehicleDetails.Make</dd>
+                        
+                        <dt class="col-sm-3">Model:</dt>
+                        <dd class="col-sm-9">@selectedVehicleDetails.Model</dd>
+                        
+                        <dt class="col-sm-3">Bouwjaar:</dt>
+                        <dd class="col-sm-9">@selectedVehicleDetails.Year</dd>
+                    </dl>
+
+                    @if (selectedVehicleDetails.Owner != null)
+                    {
+                        <hr />
+                        <h6>Eigenaar</h6>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Naam:</dt>
+                            <dd class="col-sm-9">@selectedVehicleDetails.Owner.Name</dd>
+                            
+                            <dt class="col-sm-3">Plaats:</dt>
+                            <dd class="col-sm-9">@selectedVehicleDetails.Owner.City</dd>
+                            
+                            <dt class="col-sm-3">Telefoon:</dt>
+                            <dd class="col-sm-9">@selectedVehicleDetails.Owner.PhoneNumber</dd>
+                        </dl>
+                    }
+                </div>
+            </div>
+
+            <!-- Maintenance History -->
+            @if (selectedVehicleDetails.MaintenanceHistory.Any())
+            {
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Onderhoudshistorie</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            @foreach (var record in selectedVehicleDetails.MaintenanceHistory)
+                            {
+                                <li class="list-group-item">
+                                    <strong>@record.Headline</strong>
+                                    <br />
+                                    <small class="text-muted">@record.PerformedDate.ToString("dd-MM-yyyy HH:mm")</small>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            <!-- Maintenance Entry Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5>Nieuw Onderhoud Registreren</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="@maintenanceForm" OnValidSubmit="HandleSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label for="headline" class="form-label">Kop <span class="text-danger">*</span></label>
+                            <InputText id="headline" class="form-control" @bind-Value="maintenanceForm.Headline" maxlength="200" />
+                            <ValidationMessage For="@(() => maintenanceForm.Headline)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="workDescription" class="form-label">Werkzaamheden</label>
+                            <InputTextArea id="workDescription" class="form-control" @bind-Value="maintenanceForm.WorkDescription" rows="4" maxlength="4000" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="materialsUsed" class="form-label">Gebruikte Materialen</label>
+                            <InputTextArea id="materialsUsed" class="form-control" @bind-Value="maintenanceForm.MaterialsUsed" rows="3" maxlength="2000" />
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(successMessage))
+                        {
+                            <div class="alert alert-success" role="alert">
+                                @successMessage
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(errorMessage))
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @errorMessage
+                            </div>
+                        }
+
+                        <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+                            @if (isSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            }
+                            Registreren
+                        </button>
+                    </EditForm>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private string searchText = string.Empty;
+    private List<VehicleSearchResultDto> searchResults = new();
+    private bool showAutocomplete = false;
+    private System.Threading.Timer? debounceTimer;
+    private VehicleDetailsDto? selectedVehicleDetails;
+    private bool isLoadingVehicle = false;
+    private bool isSubmitting = false;
+    private string? successMessage;
+    private string? errorMessage;
+    
+    private bool showNewVehicleForm = false;
+    private bool isCreatingVehicle = false;
+    private string? vehicleErrorMessage;
+    
+    private MaintenanceFormModel maintenanceForm = new();
+    private VehicleFormModel vehicleForm = new();
+
+    private class MaintenanceFormModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Kop is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(200, ErrorMessage = "Kop mag maximaal 200 tekens bevatten")]
+        public string Headline { get; set; } = string.Empty;
+        
+        public string WorkDescription { get; set; } = string.Empty;
+        public string MaterialsUsed { get; set; } = string.Empty;
+    }
+
+    private class VehicleFormModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Kenteken is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(20, ErrorMessage = "Kenteken mag maximaal 20 tekens bevatten")]
+        public string LicensePlate { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Merk is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, ErrorMessage = "Merk mag maximaal 100 tekens bevatten")]
+        public string Make { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Model is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, ErrorMessage = "Model mag maximaal 100 tekens bevatten")]
+        public string Model { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Bouwjaar is verplicht")]
+        [System.ComponentModel.DataAnnotations.Range(1900, 2100, ErrorMessage = "Bouwjaar moet tussen 1900 en 2100 zijn")]
+        public int Year { get; set; } = DateTime.Now.Year;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Naam eigenaar is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(200, ErrorMessage = "Naam mag maximaal 200 tekens bevatten")]
+        public string OwnerName { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Woonplaats is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(100, ErrorMessage = "Woonplaats mag maximaal 100 tekens bevatten")]
+        public string OwnerCity { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Telefoonnummer is verplicht")]
+        [System.ComponentModel.DataAnnotations.StringLength(20, ErrorMessage = "Telefoonnummer mag maximaal 20 tekens bevatten")]
+        public string OwnerPhoneNumber { get; set; } = string.Empty;
+    }
+
+    private void OnLicensePlateInput(ChangeEventArgs e)
+    {
+        searchText = e.Value?.ToString() ?? string.Empty;
+        
+        // Dispose previous timer
+        debounceTimer?.Dispose();
+        
+        // Reset autocomplete if input is empty
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            showAutocomplete = false;
+            searchResults.Clear();
+            StateHasChanged();
+            return;
+        }
+        
+        // Set up debounce timer (300ms)
+        debounceTimer = new System.Threading.Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await PerformSearch();
+            });
+        }, null, 300, System.Threading.Timeout.Infinite);
+    }
+
+    private async Task PerformSearch()
+    {
+        try
+        {
+            Logger.LogInformation("Searching for vehicles with license plate: {LicensePlate}", searchText);
+            
+            var results = await VehicleService.SearchByLicensePlateAsync(searchText);
+            searchResults = results.ToList();
+            showAutocomplete = true;
+            
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error searching for vehicles");
+            searchResults.Clear();
+            showAutocomplete = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SelectVehicle(VehicleSearchResultDto vehicle)
+    {
+        searchText = vehicle.LicensePlate;
+        showAutocomplete = false;
+        searchResults.Clear();
+        isLoadingVehicle = true;
+        errorMessage = null;
+        successMessage = null;
+        
+        Logger.LogInformation("Selected vehicle: {LicensePlate}", vehicle.LicensePlate);
+        
+        StateHasChanged();
+
+        try
+        {
+            selectedVehicleDetails = await VehicleService.GetVehicleDetailsAsync(vehicle.Id);
+            maintenanceForm = new MaintenanceFormModel(); // Reset form
+        }
+        catch (VehicleNotFoundException ex)
+        {
+            Logger.LogWarning(ex, "Vehicle not found: {VehicleId}", ex.VehicleId);
+            errorMessage = "Voertuig niet gevonden.";
+            selectedVehicleDetails = null;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading vehicle details");
+            errorMessage = "Fout bij het laden van voertuiggegevens.";
+            selectedVehicleDetails = null;
+        }
+        finally
+        {
+            isLoadingVehicle = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (selectedVehicleDetails == null)
+        {
+            errorMessage = "Geen voertuig geselecteerd.";
+            return;
+        }
+
+        isSubmitting = true;
+        errorMessage = null;
+        successMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var createDto = new MaintenanceRecordCreateDto
+            {
+                VehicleId = selectedVehicleDetails.Id,
+                Headline = maintenanceForm.Headline,
+                WorkDescription = maintenanceForm.WorkDescription,
+                MaterialsUsed = maintenanceForm.MaterialsUsed
+            };
+
+            Logger.LogInformation("Creating maintenance record for vehicle: {VehicleId}", selectedVehicleDetails.Id);
+            
+            var result = await MaintenanceRecordService.CreateAsync(createDto);
+            
+            successMessage = "Onderhoud succesvol geregistreerd";
+            maintenanceForm = new MaintenanceFormModel(); // Reset form
+
+            // Refresh vehicle details to show new maintenance record
+            selectedVehicleDetails = await VehicleService.GetVehicleDetailsAsync(selectedVehicleDetails.Id);
+            
+            Logger.LogInformation("Maintenance record created: {RecordId}", result.Id);
+        }
+        catch (VehicleNotFoundException ex)
+        {
+            Logger.LogWarning(ex, "Vehicle not found: {VehicleId}", ex.VehicleId);
+            errorMessage = "Voertuig niet gevonden.";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating maintenance record");
+            errorMessage = "Kon niet opslaan, probeer opnieuw.";
+        }
+        finally
+        {
+            isSubmitting = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ShowNewVehicleForm()
+    {
+        showNewVehicleForm = true;
+        showAutocomplete = false;
+        vehicleForm = new VehicleFormModel { LicensePlate = searchText };
+        vehicleErrorMessage = null;
+        StateHasChanged();
+    }
+
+    private void CancelNewVehicle()
+    {
+        showNewVehicleForm = false;
+        vehicleForm = new VehicleFormModel();
+        vehicleErrorMessage = null;
+        StateHasChanged();
+    }
+
+    private async Task HandleCreateVehicle()
+    {
+        isCreatingVehicle = true;
+        vehicleErrorMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var createDto = new VehicleCreateDto
+            {
+                LicensePlate = vehicleForm.LicensePlate,
+                Make = vehicleForm.Make,
+                Model = vehicleForm.Model,
+                Year = vehicleForm.Year,
+                OwnerName = vehicleForm.OwnerName,
+                OwnerCity = vehicleForm.OwnerCity,
+                OwnerPhoneNumber = vehicleForm.OwnerPhoneNumber
+            };
+
+            Logger.LogInformation("Creating new vehicle with license plate: {LicensePlate}", vehicleForm.LicensePlate);
+
+            var createdVehicle = await VehicleService.CreateVehicleAsync(createDto);
+
+            // Success - hide form and show vehicle details
+            showNewVehicleForm = false;
+            selectedVehicleDetails = createdVehicle;
+            searchText = createdVehicle.LicensePlate;
+            vehicleForm = new VehicleFormModel();
+            successMessage = $"Auto {createdVehicle.LicensePlate} succesvol geregistreerd. U kunt nu onderhoud toevoegen.";
+
+            Logger.LogInformation("Vehicle created: {VehicleId}", createdVehicle.Id);
+        }
+        catch (DuplicateLicensePlateException ex)
+        {
+            Logger.LogWarning(ex, "Duplicate license plate: {LicensePlate}", ex.LicensePlate);
+            vehicleErrorMessage = $"Kenteken {ex.LicensePlate} bestaat al in het systeem.";
+        }
+        catch (ArgumentException ex)
+        {
+            Logger.LogWarning(ex, "Validation error creating vehicle");
+            
+            // Translate E.164 phone validation error to Dutch
+            if (ex.Message.Contains("E.164 format"))
+            {
+                vehicleErrorMessage = "Telefoonnummer moet E.164 formaat hebben (bijv. +31612345678)";
+            }
+            else if (ex.Message.Contains("Year must be"))
+            {
+                var currentYear = DateTime.Now.Year;
+                vehicleErrorMessage = $"Jaar moet tussen 1900 en {currentYear + 1} liggen.";
+            }
+            else
+            {
+                // For other validation errors, keep the original message
+                vehicleErrorMessage = ex.Message;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating vehicle");
+            vehicleErrorMessage = "Kon auto niet registreren, probeer opnieuw.";
+        }
+        finally
+        {
+            isCreatingVehicle = false;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        debounceTimer?.Dispose();
+    }
+}
