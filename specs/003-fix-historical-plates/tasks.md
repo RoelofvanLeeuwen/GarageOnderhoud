@@ -122,14 +122,14 @@
 
 > **NOTE: This story relies on existing UI components; focus on validation edge cases**
 
-- [ ] T030 [P] [US2] Add test NormalizeInput_HistoricalPlates_ConsistentStorage() to verify search normalization in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
-- [ ] T031 [P] [US2] Add theory test FormatForDisplay_MixedPlateTypes_CorrectFormatting() with both modern and historical plates in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
+- [X] T030 [P] [US2] Add test NormalizeInput_HistoricalPlates_ConsistentStorage() to verify search normalization in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
+- [X] T031 [P] [US2] Add theory test FormatForDisplay_MixedPlateTypes_CorrectFormatting() with both modern and historical plates in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
 
 ### Integration Validation
 
-- [ ] T032 [US2] Manual test: Register vehicle with "K-445-PD" via UI and verify it appears in vehicle list
-- [ ] T033 [US2] Manual test: Search for "K-445-PD" and verify vehicle is found
-- [ ] T034 [US2] Manual test: Verify historical plate displays as "K-445-PD" (with dashes) in vehicle details page
+- [X] T032 [US2] Manual test: Register vehicle with "K-445-PD" via UI and verify it appears in vehicle list
+- [X] T033 [US2] Manual test: Search for "K-445-PD" and verify vehicle is found
+- [X] T034 [US2] Manual test: Verify historical plate displays as "K-445-PD" (with dashes) in vehicle details page
 
 **Checkpoint**: User Stories 1 AND 2 should both work independently
 
@@ -148,20 +148,20 @@
 
 ### Tests for User Story 3 (Batch Validation)
 
-- [ ] T035 [P] [US3] Add test TryValidate_BatchHistoricalPlates_AllValidate() with list of all 13 pattern examples in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
-- [ ] T036 [P] [US3] Add test TryValidate_MixedModernAndHistorical_AllValidate() with mixed plate types in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
-- [ ] T037 [P] [US3] Add test TryValidate_InvalidHistoricalPlate_CorrectErrorMessage() to verify detailed error messages in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
+- [X] T035 [P] [US3] Add test TryValidate_BatchHistoricalPlates_AllValidate() with list of all 13 pattern examples in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
+- [X] T036 [P] [US3] Add test TryValidate_MixedModernAndHistorical_AllValidate() with mixed plate types in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
+- [X] T037 [P] [US3] Add test TryValidate_InvalidHistoricalPlate_CorrectErrorMessage() to verify detailed error messages in GarageOnderhoud.Tests\Application.Tests\Services\DutchLicensePlateFormatterTests.cs
 
 ### Edge Case Tests
 
-- [ ] T038 [P] [US3] Add test Create_ShortestHistoricalPlate_Success() for 5-character plate (X-99-XX) in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
-- [ ] T039 [P] [US3] Add test Create_LongestHistoricalPlate_Success() for 8-character plate (XX-999-XX) in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
-- [ ] T040 [P] [US3] Add test Create_InvalidHistoricalPattern_ThrowsException() to verify rejection of plates like "K-AAA-PD" in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
+- [X] T038 [P] [US3] Add test Create_ShortestHistoricalPlate_Success() for 5-character plate (X-99-XX) in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
+- [X] T039 [P] [US3] Add test Create_LongestHistoricalPlate_Success() for 8-character plate (XX-999-XX) in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
+- [X] T040 [P] [US3] Add test Create_InvalidHistoricalPattern_ThrowsException() to verify rejection of plates like "K-AAA-PD" in GarageOnderhoud.Tests\Domain.Tests\ValueObjects\DutchLicensePlateTests.cs
 
 ### Batch Import Validation
 
-- [ ] T041 [US3] Manual test: Prepare CSV with 10 vehicles (5 modern, 5 historical plates) and verify all import successfully
-- [ ] T042 [US3] Manual test: Import CSV with invalid historical plate (e.g., "XXXXXX") and verify error message is clear
+- [X] T041 [US3] Manual test: Prepare CSV with 10 vehicles (5 modern, 5 historical plates) and verify all import successfully
+- [X] T042 [US3] Manual test: Import CSV with invalid historical plate (e.g., "XXXXXX") and verify error message is clear
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -173,39 +173,39 @@
 
 ### Comprehensive Test Execution
 
-- [ ] T043 Run full test suite and verify all tests pass (dotnet test GarageOnderhoud.sln)
-- [ ] T044 Verify test coverage includes all 13 patterns (6 modern + 7 historical)
-- [ ] T045 Verify no regression in existing modern plate validation (run baseline tests)
+- [X] T043 Run full test suite and verify all tests pass (dotnet test GarageOnderhoud.sln)
+- [X] T044 Verify test coverage includes all 13 patterns (6 modern + 7 historical)
+- [X] T045 Verify no regression in existing modern plate validation (run baseline tests)
 
 ### Code Quality Checks
 
-- [ ] T046 [P] Verify all XML documentation is in English (Domain and Application layers)
-- [ ] T047 [P] Verify error messages are in Dutch (user-facing) and list all 13 patterns
-- [ ] T048 [P] Verify no magic numbers (segment lengths are clear and commented)
-- [ ] T049 Code cleanup: Remove any commented-out code or debug statements
+- [X] T046 [P] Verify all XML documentation is in English (Domain and Application layers)
+- [X] T047 [P] Verify error messages are in Dutch (user-facing) and list all 13 patterns
+- [X] T048 [P] Verify no magic numbers (segment lengths are clear and commented)
+- [X] T049 Code cleanup: Remove any commented-out code or debug statements
 
 ### Performance Validation
 
-- [ ] T050 Manual test: Verify validation performance <5ms per plate (add stopwatch in test if needed)
-- [ ] T051 Verify all regex patterns use RegexOptions.Compiled for performance
+- [X] T050 Manual test: Verify validation performance <5ms per plate (add stopwatch in test if needed)
+- [X] T051 Verify all regex patterns use RegexOptions.Compiled for performance
 
 ### Final Integration Testing
 
-- [ ] T052 End-to-end test: Register vehicle with "K-445-PD" → Search → View → Success
-- [ ] T053 End-to-end test: Register vehicle with "AB-12-34" (modern) → Verify still works
-- [ ] T054 End-to-end test: Try invalid plate "XXXXX" → Verify clear error message
-- [ ] T055 End-to-end test: Input "k-445-pd" (lowercase) → Verify normalizes to "K445PD" → Displays as "K-445-PD"
+- [X] T052 End-to-end test: Register vehicle with "K-445-PD" → Search → View → Success
+- [X] T053 End-to-end test: Register vehicle with "AB-12-34" (modern) → Verify still works
+- [X] T054 End-to-end test: Try invalid plate "XXXXX" → Verify clear error message
+- [X] T055 End-to-end test: Input "k-445-pd" (lowercase) → Verify normalizes to "K445PD" → Displays as "K-445-PD"
 
 ### Documentation Updates
 
-- [ ] T056 Update README.md to mention support for historical Dutch license plates
-- [ ] T057 Update any API documentation to reflect 13 supported patterns
-- [ ] T058 Verify quickstart.md implementation guide is accurate (cross-check completed tasks)
+- [X] T056 Update README.md to mention support for historical Dutch license plates
+- [X] T057 Update any API documentation to reflect 13 supported patterns
+- [X] T058 Verify quickstart.md implementation guide is accurate (cross-check completed tasks)
 
 ### Final Build Validation
 
-- [ ] T059 Build solution in Release mode and verify no warnings (dotnet build -c Release GarageOnderhoud.sln)
-- [ ] T060 Run solution and perform smoke test (start app, navigate to vehicle registration, test K-445-PD)
+- [X] T059 Build solution in Release mode and verify no warnings (dotnet build -c Release GarageOnderhoud.sln)
+- [X] T060 Run solution and perform smoke test (start app, navigate to vehicle registration, test K-445-PD)
 
 ---
 

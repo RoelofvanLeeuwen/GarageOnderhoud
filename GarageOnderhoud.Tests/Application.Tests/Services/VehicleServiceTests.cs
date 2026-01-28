@@ -163,7 +163,7 @@ public class VehicleServiceTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("AB123CD", result.LicensePlate);
+        Assert.Equal("AB-123-CD", result.LicensePlate); // Historical pattern XX-999-XX gets formatted with dashes
         Assert.NotNull(result.Owner);
         Assert.Equal("Jan Jansen", result.Owner.Name);
         Assert.Single(result.MaintenanceHistory);
@@ -271,7 +271,7 @@ public class VehicleServiceTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("AB123CD", result.LicensePlate); // Normalized
+        Assert.Equal("12-AB-34", result.LicensePlate); // Display format
         Assert.Equal("Toyota", result.Make);
         Assert.NotNull(result.Owner);
         Assert.Equal("Jan Jansen", result.Owner.Name);
@@ -330,7 +330,7 @@ public class VehicleServiceTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal("XY789ZZ", result.LicensePlate);
+        Assert.Equal("XY-789-ZZ", result.LicensePlate); // Historical pattern XX-999-XX gets formatted with dashes
         Assert.NotNull(result.Owner);
         Assert.Equal("Jan Jansen", result.Owner.Name);
         Assert.Equal(existingOwnerId, result.Owner.Id);

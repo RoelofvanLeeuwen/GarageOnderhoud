@@ -294,6 +294,64 @@ public class DutchLicensePlateTests
 
     #endregion
 
+    #region User Story 3: Edge Case Tests
+
+    [Fact]
+    public void Create_ShortestHistoricalPlate_Success()
+    {
+        // Arrange - X-99-XX pattern (5 characters)
+        var input = "K-44-PD";
+
+        // Act
+        var plate = DutchLicensePlate.Create(input);
+
+        // Assert
+        Assert.Equal("K44PD", plate.StorageValue);
+        Assert.Equal("K-44-PD", plate.DisplayValue);
+        Assert.Equal(DutchLicensePlatePattern.X99XX, plate.Pattern);
+        Assert.Equal(5, plate.StorageValue.Length);
+    }
+
+    [Fact]
+    public void Create_LongestHistoricalPlate_Success()
+    {
+        // Arrange - XX-999-XX pattern (8 characters)
+        var input = "AB-445-CD";
+
+        // Act
+        var plate = DutchLicensePlate.Create(input);
+
+        // Assert
+        Assert.Equal("AB445CD", plate.StorageValue);
+        Assert.Equal("AB-445-CD", plate.DisplayValue);
+        Assert.Equal(DutchLicensePlatePattern.XX999XX, plate.Pattern);
+        Assert.Equal(7, plate.StorageValue.Length);
+    }
+
+    [Theory]
+    [InlineData("K-AAA-PD")]      // Invalid: should be K-999-PD (digits not letters)
+    [InlineData("123-45-67")]     // Invalid: no pattern starts with 3 digits
+    [InlineData("XXXXXX")]        // Invalid: 6 letters only
+    [InlineData("K-4445-PD")]     // Invalid: too many digits (4 instead of 3)
+    public void Create_InvalidHistoricalPattern_ThrowsException(string input)
+    {
+        // Act & Assert
+        var exception = Assert.Throws<ArgumentException>(() => DutchLicensePlate.Create(input));
+        Assert.Contains("Invalid license plate format", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("ABCDEFGHI")]     // Invalid: 9 chars - too long
+    [InlineData("ABCD")]          // Invalid: 4 chars - too short
+    public void Create_InvalidLength_ThrowsException(string input)
+    {
+        // Act & Assert
+        var exception = Assert.Throws<ArgumentException>(() => DutchLicensePlate.Create(input));
+        Assert.Contains("5-8 characters", exception.Message);
+    }
+
+    #endregion
+
     #region Regression Tests - Modern Plates Still Work
 
     [Theory]

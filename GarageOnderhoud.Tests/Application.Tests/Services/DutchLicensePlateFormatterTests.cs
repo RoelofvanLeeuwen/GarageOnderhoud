@@ -287,6 +287,53 @@ public class DutchLicensePlateFormatterTests
 
     #endregion
 
+    #region User Story 2: View and Search Historical Plates
+
+    [Theory]
+    [InlineData("k-445-pd", "K445PD")]
+    [InlineData("K-445-PD", "K445PD")]
+    [InlineData("K445PD", "K445PD")]
+    [InlineData("k 445 pd", "K445PD")]
+    [InlineData("AB-445-CD", "AB445CD")]
+    [InlineData("ab445cd", "AB445CD")]
+    public void NormalizeInput_HistoricalPlates_ConsistentStorage(string input, string expectedNormalized)
+    {
+        // Act
+        var normalized = _formatter.NormalizeInput(input);
+
+        // Assert
+        Assert.Equal(expectedNormalized, normalized);
+        
+        // Verify it validates correctly
+        var isValid = _formatter.TryValidate(input, out var error);
+        Assert.True(isValid);
+        Assert.Null(error);
+    }
+
+    [Theory]
+    [InlineData("AB1234", "AB-12-34")]      // Modern: XX-99-99
+    [InlineData("K445PD", "K-445-PD")]      // Historical: X-999-XX
+    [InlineData("1234AB", "12-34-AB")]      // Modern: 99-99-XX
+    [InlineData("AB445CD", "AB-445-CD")]    // Historical: XX-999-XX
+    [InlineData("12AB34", "12-AB-34")]      // Modern: 99-XX-99
+    [InlineData("K44PD", "K-44-PD")]        // Historical: X-99-XX
+    [InlineData("AB12CD", "AB-12-CD")]      // Modern: XX-99-XX
+    [InlineData("ABC44D", "ABC-44-D")]      // Historical: XXX-99-X
+    public void FormatForDisplay_MixedPlateTypes_CorrectFormatting(string input, string expected)
+    {
+        // Act
+        var result = _formatter.FormatForDisplay(input);
+
+        // Assert
+        Assert.Equal(expected, result);
+        
+        // Verify the normalized input is valid
+        var isValid = _formatter.TryValidate(input, out _);
+        Assert.True(isValid);
+    }
+
+    #endregion
+
     #region Performance Tests
 
     [Fact]
@@ -437,6 +484,89 @@ public class DutchLicensePlateFormatterTests
         Assert.False(result);
         Assert.NotNull(errorMessage);
         Assert.Contains("5-8 characters", errorMessage);
+    }
+
+    #endregion
+
+    #region User Story 3: Batch Import Mixed Formats
+
+    [Fact]
+    public void TryValidate_BatchHistoricalPlates_AllValidate()
+    {
+        // Arrange - All 13 pattern examples
+        var plates = new[]
+        {
+            // Modern patterns (6 Sidecode)
+            "AB-12-34",   // XX-99-99
+            "12-34-AB",   // 99-99-XX
+            "12-AB-34",   // 99-XX-99
+            "AB-12-CD",   // XX-99-XX
+            "AB-CD-12",   // XX-XX-99
+            "12-AB-CD",   // 99-XX-XX
+            
+            // Historical patterns (7)
+            "K-445-PD",   // X-999-XX
+            "AB-445-CD",  // XX-999-XX
+            "K-44-PD",    // X-99-XX
+            "AB-445-C",   // XX-999-X
+            "ABC-44-D",   // XXX-99-X
+            "K-445-C",    // X-999-X
+            "1-ABC-44"    // 9-XXX-99
+        };
+
+        // Act & Assert
+        foreach (var plate in plates)
+        {
+            var isValid = _formatter.TryValidate(plate, out var error);
+            Assert.True(isValid, $"Plate '{plate}' should be valid but got error: {error}");
+            Assert.Null(error);
+        }
+    }
+
+    [Fact]
+    public void TryValidate_MixedModernAndHistorical_AllValidate()
+    {
+        // Arrange - Mix of modern and historical plates
+        var mixedBatch = new[]
+        {
+            "AB-12-34",   // Modern
+            "K-445-PD",   // Historical
+            "12-AB-CD",   // Modern
+            "ABC-44-D",   // Historical
+            "AB-CD-12",   // Modern
+            "1-ABC-44",   // Historical
+        };
+
+        // Act
+        var validCount = 0;
+        var invalidCount = 0;
+
+        foreach (var plate in mixedBatch)
+        {
+            if (_formatter.TryValidate(plate, out _))
+                validCount++;
+            else
+                invalidCount++;
+        }
+
+        // Assert
+        Assert.Equal(6, validCount);
+        Assert.Equal(0, invalidCount);
+    }
+
+    [Theory]
+    [InlineData("K-AAA-PD", "Invalid license plate format")]
+    [InlineData("123-45-67", "Invalid license plate format")]
+    [InlineData("ABCDEFGH", "Invalid license plate format")]
+    public void TryValidate_InvalidHistoricalPlate_CorrectErrorMessage(string input, string expectedErrorSubstring)
+    {
+        // Act
+        var result = _formatter.TryValidate(input, out var errorMessage);
+
+        // Assert
+        Assert.False(result);
+        Assert.NotNull(errorMessage);
+        Assert.Contains(expectedErrorSubstring, errorMessage);
     }
 
     #endregion
