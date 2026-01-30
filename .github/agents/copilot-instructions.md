@@ -22,9 +22,10 @@ tests/
 .NET 8 (C# 12): Follow standard conventions
 
 ## Recent Changes
-- 003-fix-historical-plates: Added .NET 8 (C# 12)
+- 005-maintenance-back-button: Added .NET 8 (C# 12)
+- 004-fix-maintenance-registration: Added .NET 8 (C# 12)
+- 001-responsive-design-system: Added .NET 8 (C# 12)
 
-- 002-dutch-plate-formatting: Added .NET 8 (C# 12)
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

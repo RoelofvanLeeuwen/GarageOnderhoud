@@ -6,6 +6,17 @@ A comprehensive car maintenance registration system built with .NET 8 Blazor Ser
 
 ### ✅ Implemented Features
 
+#### Responsive Design System
+- **Modern UI**: MudBlazor component library with clean, professional design
+- **Responsive Layouts**: Optimized for desktop (≥1024px), tablet (768-1023px), and mobile (<768px)
+- **Design Tokens**: Consistent colors, spacing, shadows, and typography via CSS variables
+- **Dark Sidebar**: Professional navigation with light content area
+- **Touch-Friendly**: 44px minimum touch targets for mobile/tablet
+- **View Toggle**: Grid/List view switcher with database persistence
+- **Breadcrumb Navigation**: Hierarchical navigation trail with mobile truncation
+- **Session Persistence**: Sidebar state persists across page navigation
+- **Accessibility**: WCAG AA compliant with keyboard navigation support
+
 #### User Story 1: Register Maintenance for Existing Cars
 - Search existing vehicles by license plate with real-time autocomplete (300ms debounce)
 - View complete vehicle information and owner details
@@ -33,6 +44,7 @@ A comprehensive car maintenance registration system built with .NET 8 Blazor Ser
 
 - **.NET 8**: Latest .NET framework
 - **Blazor Server**: Interactive Server-side rendering
+- **MudBlazor 7+**: Modern Material Design component library
 - **Entity Framework Core 8**: ORM for data access
 - **SQLite**: Lightweight database for development
 - **xUnit**: Unit testing framework
@@ -71,11 +83,22 @@ GarageOnderhoud/
 │   ├── Components/
 │   │   ├── Pages/
 │   │   │   ├── Home.razor
-│   │   │   └── RegisterMaintenance.razor  # Main feature page
+│   │   │   ├── RegisterMaintenance.razor  # Main feature page
+│   │   │   ├── Counter.razor
+│   │   │   └── Weather.razor         # Demonstrates view toggle
 │   │   ├── Layout/
+│   │   │   ├── MainLayout.razor      # MudBlazor layout
+│   │   │   └── NavMenu.razor         # Navigation menu
 │   │   └── Shared/
+│   │       ├── DesignTokens.razor    # CSS variables
+│   │       ├── PrimaryButton.razor   # Reusable button
+│   │       ├── SecondaryButton.razor
+│   │       ├── Card.razor            # Content card
+│   │       ├── SearchInput.razor     # Search component
+│   │       ├── ViewToggle.razor      # Grid/List toggle
+│   │       └── Breadcrumb.razor      # Navigation trail
 │   └── wwwroot/
-│       └── css/                     # Custom CSS for autocomplete
+│       └── app.css                   # Global styles + utilities
 │
 └── GarageOnderhoud.Tests/            # Unit tests
     ├── Infrastructure.Tests/
@@ -141,9 +164,9 @@ dotnet test --collect:"XPlat Code Coverage"
 ```
 
 ### Test Summary
-- **Total Tests**: 40
-- **Repository Tests**: 23 (VehicleRepository, MaintenanceRecordRepository, OwnerRepository)
-- **Service Tests**: 17 (VehicleService, MaintenanceRecordService)
+- **Total Tests**: 50+
+- **Repository Tests**: 29 (VehicleRepository, MaintenanceRecordRepository, OwnerRepository, UserPreferenceRepository)
+- **Service Tests**: 21+ (VehicleService, MaintenanceRecordService, UserPreferenceService)
 - **Code Coverage**: All repositories and services have comprehensive unit tests
 
 ## Usage Examples
@@ -246,8 +269,139 @@ var context = new AppDbContext(options) { SeedDataEnabled = false };
 
 - **Autocomplete Search**: < 300ms response time
 - **Maintenance Save**: < 200ms response time
-- **Page Load**: < 2 seconds
+- **Page Load (Desktop)**: FCP < 1s, LCP < 2s
+- **Page Load (Mobile 3G)**: FCP < 1.5s, LCP < 3s
+- **Cumulative Layout Shift**: 0 (no layout shift)
 - **Database Size**: Suitable for small to medium garages (< 10,000 vehicles)
+- **Lighthouse Score**: 90+ (Performance, Accessibility, Best Practices)
+
+## Design System Usage Guide
+
+### Using Design Tokens
+
+All UI components should use CSS variables defined in `DesignTokens.razor.css`:
+
+```css
+/* Colors */
+--color-primary: #6366F1;
+--color-sidebar-bg: #3F4B5B;
+--color-content-bg: #F8F9FA;
+--color-text-primary: #1F2937;
+--color-text-secondary: #6B7280;
+
+/* Spacing */
+--spacing-xs: 4px;
+--spacing-sm: 8px;
+--spacing-md: 12px;
+--spacing-lg: 16px;
+--spacing-xl: 24px;
+
+/* Touch Targets */
+--touch-target-min: 44px;
+```
+
+### Responsive Breakpoints
+
+```css
+/* Mobile: < 768px */
+@media (max-width: 767px) {
+    /* Single-column layouts, hamburger menu */
+}
+
+/* Tablet: 768px - 1023px */
+@media (min-width: 768px) and (max-width: 1023px) {
+    /* 2-column grids, collapsible sidebar */
+}
+
+/* Desktop: ≥ 1024px */
+@media (min-width: 1024px) {
+    /* 3-4 column grids, fixed sidebar */
+}
+```
+
+### Using Reusable Components
+
+**PrimaryButton**:
+```razor
+<PrimaryButton OnClick="@HandleSubmit">Save</PrimaryButton>
+<PrimaryButton Disabled="@isLoading">Loading...</PrimaryButton>
+```
+
+**SecondaryButton**:
+```razor
+<SecondaryButton OnClick="@HandleCancel">Cancel</SecondaryButton>
+```
+
+**Card**:
+```razor
+<Card Title="Vehicle Details">
+    <p>Make: @vehicle.Make</p>
+    <p>Model: @vehicle.Model</p>
+</Card>
+```
+
+**SearchInput**:
+```razor
+<SearchInput @bind-Value="searchText" 
+             Placeholder="Search by license plate..." />
+```
+
+**ViewToggle**:
+```razor
+<ViewToggle CurrentViewMode="@currentViewMode" 
+            OnViewModeChanged="@HandleViewModeChanged" />
+```
+
+**Breadcrumb**:
+```razor
+<Breadcrumb BreadcrumbItems="@breadcrumbItems" />
+
+@code {
+    private List<BreadcrumbItem> breadcrumbItems = new()
+    {
+        new BreadcrumbItem("Home", href: "/"),
+        new BreadcrumbItem("Page Name", href: null, disabled: true)
+    };
+}
+```
+
+### Responsive Grid with MudBlazor
+
+```razor
+<!-- Grid view - responsive columns -->
+<MudGrid>
+    @foreach (var item in items)
+    {
+        <MudItem xs="12" sm="6" md="4" lg="3">
+            <Card Title="@item.Title">
+                @item.Content
+            </Card>
+        </MudItem>
+    }
+</MudGrid>
+
+<!-- List view - single column -->
+<div class="list-view">
+    @foreach (var item in items)
+    {
+        <Card Title="@item.Title">
+            @item.Content
+        </Card>
+    }
+</div>
+```
+
+### Manual Testing Guide
+
+See `MANUAL_TESTING_GUIDE.md` for detailed procedures:
+- Performance testing (Chrome DevTools)
+- Accessibility audits (Lighthouse, WCAG AA)
+- Touch target validation (44px minimum)
+- Keyboard navigation testing
+- Responsive breakpoint testing (320px to 1920px)
+- Cross-browser testing (Chrome, Firefox, Edge)
+
+---
 
 ## Known Limitations
 

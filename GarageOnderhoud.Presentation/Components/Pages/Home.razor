@@ -2,16 +2,25 @@
 
 <PageTitle>Home - Garage Onderhoud</PageTitle>
 
+<Breadcrumb BreadcrumbItems="@breadcrumbItems" />
+
 <h1>Welkom bij Garage Onderhoud</h1>
 
 <p>Beheer uw voertuigonderhoud eenvoudig en overzichtelijk.</p>
 
 <div class="mt-4">
-    <h3>Functies:</h3>
-    <ul>
-        <li>Registreer onderhoud voor bestaande voertuigen</li>
-        <li>Voeg nieuwe voertuigen toe aan het systeem</li>
-        <li>Bekijk onderhoudshistorie per voertuig</li>
-    </ul>
+    <Card Title="Functies">
+        <ul>
+            <li>Registreer onderhoud voor bestaande voertuigen</li>
+            <li>Voeg nieuwe voertuigen toe aan het systeem</li>
+            <li>Bekijk onderhoudshistorie per voertuig</li>
+        </ul>
+    </Card>
 </div>
 
+@code {
+    private List<BreadcrumbItem> breadcrumbItems = new()
+    {
+        new BreadcrumbItem("Home", href: null, disabled: true)
+    };
+}

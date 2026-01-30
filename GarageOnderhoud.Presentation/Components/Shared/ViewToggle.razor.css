@@ -1,0 +1,32 @@
+.view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-toggle button {
+    min-width: var(--touch-target-min, 44px);
+    min-height: var(--touch-target-min, 44px);
+    border-radius: var(--border-radius-md, 8px);
+    transition: all 150ms ease-in-out;
+}
+
+.view-toggle button:hover {
+    background-color: var(--color-hover-overlay, rgba(0, 0, 0, 0.04));
+}
+
+.view-toggle button:active {
+    background-color: var(--color-active-overlay, rgba(0, 0, 0, 0.08));
+}
+
+.view-toggle button.active {
+    background-color: var(--color-primary, #4f46e5);
+    color: white;
+}
+
+@media (max-width: 767px) {
+    .view-toggle button {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

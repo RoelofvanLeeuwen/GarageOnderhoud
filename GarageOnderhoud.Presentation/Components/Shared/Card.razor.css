@@ -1,0 +1,25 @@
+/* T048 - Card styles */
+::deep .custom-card {
+    background-color: var(--color-bg-primary);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--transition-fast);
+}
+
+::deep .custom-card:hover {
+    box-shadow: var(--shadow-card-hover);
+}
+
+::deep .custom-card .mud-card-content {
+    padding: var(--spacing-card-padding);
+}
+
+::deep .custom-card .mud-card-header {
+    padding: var(--spacing-md) var(--spacing-card-padding);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+::deep .custom-card .mud-card-actions {
+    padding: var(--spacing-md) var(--spacing-card-padding);
+    border-top: 1px solid var(--color-border-light);
+}

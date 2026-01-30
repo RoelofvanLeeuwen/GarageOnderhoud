@@ -1,0 +1,131 @@
+/* Design Tokens - CSS Custom Properties */
+/* Based on design.png reference from GarageOnderhoud repository */
+
+:root {
+    /* ========== Colors ========== */
+    
+    /* Primary/Brand Colors */
+    --color-primary: #4f46e5; /* Indigo-600 for primary actions */
+    --color-primary-hover: #4338ca; /* Indigo-700 for hover states */
+    --color-primary-light: #e0e7ff; /* Indigo-100 for light backgrounds */
+    
+    /* Neutral Colors */
+    --color-bg-primary: #ffffff; /* Main content background */
+    --color-bg-secondary: #f9fafb; /* Gray-50 for secondary backgrounds */
+    --color-bg-tertiary: #f3f4f6; /* Gray-100 for tertiary backgrounds */
+    
+    /* Sidebar Colors (Dark) */
+    --color-sidebar-bg: #1e293b; /* Slate-800 dark sidebar background */
+    --color-sidebar-text: #cbd5e1; /* Slate-300 sidebar text */
+    --color-sidebar-text-active: #ffffff; /* White for active menu items */
+    --color-sidebar-hover-bg: #334155; /* Slate-700 for hover states */
+    
+    /* Text Colors */
+    --color-text-primary: #111827; /* Gray-900 primary text */
+    --color-text-secondary: #6b7280; /* Gray-500 secondary text */
+    --color-text-tertiary: #9ca3af; /* Gray-400 tertiary/muted text */
+    
+    /* Border Colors */
+    --color-border-light: #e5e7eb; /* Gray-200 light borders */
+    --color-border-medium: #d1d5db; /* Gray-300 medium borders */
+    --color-border-dark: #9ca3af; /* Gray-400 dark borders */
+    
+    /* State Colors */
+    --color-success: #10b981; /* Green-500 */
+    --color-warning: #f59e0b; /* Amber-500 */
+    --color-error: #ef4444; /* Red-500 */
+    --color-info: #3b82f6; /* Blue-500 */
+    
+    /* ========== Spacing ========== */
+    --spacing-xs: 0.25rem; /* 4px */
+    --spacing-sm: 0.5rem; /* 8px */
+    --spacing-md: 1rem; /* 16px */
+    --spacing-lg: 1.5rem; /* 24px */
+    --spacing-xl: 2rem; /* 32px */
+    --spacing-2xl: 3rem; /* 48px */
+    --spacing-3xl: 4rem; /* 64px */
+    
+    /* Component-specific spacing */
+    --spacing-card-padding: var(--spacing-lg); /* 24px card padding */
+    --spacing-page-padding: var(--spacing-xl); /* 32px page padding */
+    --spacing-section-gap: var(--spacing-2xl); /* 48px between sections */
+    
+    /* ========== Typography ========== */
+    --font-family-base: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-size-xs: 0.75rem; /* 12px */
+    --font-size-sm: 0.875rem; /* 14px */
+    --font-size-base: 1rem; /* 16px */
+    --font-size-lg: 1.125rem; /* 18px */
+    --font-size-xl: 1.25rem; /* 20px */
+    --font-size-2xl: 1.5rem; /* 24px */
+    --font-size-3xl: 1.875rem; /* 30px */
+    
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    
+    --line-height-tight: 1.25;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.75;
+    
+    /* ========== Border Radius ========== */
+    --radius-sm: 0.25rem; /* 4px */
+    --radius-md: 0.5rem; /* 8px rounded corners for cards/buttons */
+    --radius-lg: 0.75rem; /* 12px */
+    --radius-xl: 1rem; /* 16px */
+    --radius-full: 9999px; /* Fully rounded (circles/pills) */
+    
+    /* ========== Shadows ========== */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    
+    /* Component-specific shadows */
+    --shadow-card: var(--shadow-sm); /* Subtle shadow for cards */
+    --shadow-card-hover: var(--shadow-md); /* Hover state for cards */
+    --shadow-sidebar: var(--shadow-lg); /* Sidebar shadow */
+    
+    /* ========== Transitions ========== */
+    --transition-fast: 150ms ease-in-out;
+    --transition-normal: 200ms ease-in-out;
+    --transition-slow: 300ms ease-in-out;
+    
+    /* ========== Z-Index Layers ========== */
+    --z-index-dropdown: 1000;
+    --z-index-sticky: 1020;
+    --z-index-fixed: 1030;
+    --z-index-modal-backdrop: 1040;
+    --z-index-modal: 1050;
+    --z-index-popover: 1060;
+    --z-index-tooltip: 1070;
+    
+    /* ========== Responsive Breakpoints ========== */
+    /* Note: CSS custom properties cannot be used in media queries */
+    /* These are documented here for reference and should match media queries in components */
+    --breakpoint-mobile: 768px; /* < 768px = Mobile */
+    --breakpoint-tablet: 1024px; /* 768px - 1023px = Tablet */
+    --breakpoint-desktop: 1440px; /* 1024px - 1439px = Desktop */
+    /* >= 1440px = Wide Desktop */
+    
+    /* ========== Layout Dimensions ========== */
+    --sidebar-width-expanded: 260px; /* Expanded sidebar width */
+    --sidebar-width-collapsed: 80px; /* Collapsed sidebar width (icons only) */
+    --topbar-height: 64px; /* Top navigation bar height */
+    
+    /* ========== Touch Targets ========== */
+    --touch-target-min: 44px; /* Minimum touch target size (WCAG AA) */
+    
+    /* ========== Accessibility ========== */
+    --focus-ring-width: 2px;
+    --focus-ring-color: var(--color-primary);
+    --focus-ring-offset: 2px;
+}
+
+/* MudBlazor-specific overrides (optional) */
+/* These will be applied when using MudBlazor components */
+.mud-theme-provider {
+    /* Custom MudBlazor theme variables can be added here */
+}

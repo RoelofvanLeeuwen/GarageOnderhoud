@@ -1,8 +1,16 @@
 ﻿@page "/weather"
+@using GarageOnderhoud.Application.Interfaces
+@using GarageOnderhoud.Domain.Enums
+@inject IUserPreferenceService UserPreferenceService
 
 <PageTitle>Weather</PageTitle>
 
-<h1>Weather</h1>
+<Breadcrumb BreadcrumbItems="@breadcrumbItems" />
+
+<div class="page-header">
+    <h1>Weather</h1>
+    <ViewToggle CurrentViewMode="@currentViewMode" OnViewModeChanged="@HandleViewModeChanged" />
+</div>
 
 <p>This component demonstrates showing data.</p>
 
@@ -12,35 +20,98 @@
 }
 else
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Temp. (C)</th>
-                <th>Temp. (F)</th>
-                <th>Summary</th>
-            </tr>
-        </thead>
-        <tbody>
+    @if (currentViewMode == ViewMode.Grid)
+    {
+        <MudGrid Class="mt-4">
             @foreach (var forecast in forecasts)
             {
-                <tr>
-                    <td>@forecast.Date.ToShortDateString()</td>
-                    <td>@forecast.TemperatureC</td>
-                    <td>@forecast.TemperatureF</td>
-                    <td>@forecast.Summary</td>
-                </tr>
+                <MudItem xs="12" sm="6" md="4" lg="3">
+                    <Card Title="@forecast.Date.ToString("dd-MM-yyyy")">
+                        <div class="weather-info">
+                            <p><strong>Temperature:</strong> @forecast.TemperatureC°C (@forecast.TemperatureF°F)</p>
+                            <p><strong>Summary:</strong> @forecast.Summary</p>
+                        </div>
+                    </Card>
+                </MudItem>
             }
-        </tbody>
-    </table>
+        </MudGrid>
+    }
+    else
+    {
+        <div class="weather-list">
+            @foreach (var forecast in forecasts)
+            {
+                <Card Title="@forecast.Date.ToString("dd-MM-yyyy")">
+                    <div class="weather-info-list">
+                        <p><strong>Date:</strong> @forecast.Date.ToString("dd-MM-yyyy")</p>
+                        <p><strong>Temperature:</strong> @forecast.TemperatureC°C (@forecast.TemperatureF°F)</p>
+                        <p><strong>Summary:</strong> @forecast.Summary</p>
+                    </div>
+                </Card>
+            }
+        </div>
+    }
 }
+
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-md);
+    }
+
+    .weather-info p {
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .weather-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-lg);
+    }
+
+    .weather-info-list {
+        display: flex;
+        gap: var(--spacing-lg);
+        flex-wrap: wrap;
+    }
+
+    .weather-info-list p {
+        margin: 0;
+        min-width: 150px;
+    }
+
+    @@media (max-width: 767px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+        }
+
+        .weather-info-list {
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+    }
+</style>
 
 @code {
     private WeatherForecast[]? forecasts;
+    private ViewMode currentViewMode = ViewMode.Grid;
+    private List<BreadcrumbItem> breadcrumbItems = new();
 
     protected override async Task OnInitializedAsync()
     {
-        // Simulate asynchronous loading to demonstrate a loading indicator
+        breadcrumbItems = new List<BreadcrumbItem>
+        {
+            new BreadcrumbItem("Home", href: "/"),
+            new BreadcrumbItem("Weather", href: null, disabled: true)
+        };
+
+        currentViewMode = await UserPreferenceService.GetViewModeAsync();
+
         await Task.Delay(500);
 
         var startDate = DateOnly.FromDateTime(DateTime.Now);
@@ -51,6 +122,12 @@ else
             TemperatureC = Random.Shared.Next(-20, 55),
             Summary = summaries[Random.Shared.Next(summaries.Length)]
         }).ToArray();
+    }
+
+    private async Task HandleViewModeChanged(ViewMode newViewMode)
+    {
+        currentViewMode = newViewMode;
+        await UserPreferenceService.SetViewModeAsync(newViewMode);
     }
 
     private class WeatherForecast

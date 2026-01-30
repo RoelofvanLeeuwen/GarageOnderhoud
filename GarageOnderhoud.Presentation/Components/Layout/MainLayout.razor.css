@@ -1,79 +1,47 @@
-.page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+/* MainLayout styles - Responsive design */
+
+.content-wrapper {
+    padding: var(--spacing-page-padding);
+    max-width: 1440px;
+    margin: 0 auto;
 }
 
-main {
-    flex: 1;
-}
-
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
-    display: flex;
-    align-items: center;
-}
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
-
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
-
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-@media (max-width: 640.98px) {
-    .top-row {
-        justify-content: space-between;
-    }
-
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
+/* Tablet breakpoint (768px-1023px) - T029 */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .content-wrapper {
+        padding: var(--spacing-lg);
     }
 }
 
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
+/* Desktop breakpoint (≥1024px) */
+@media (min-width: 1024px) {
+    .content-wrapper {
+        padding: var(--spacing-2xl);
     }
+}
 
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
+/* MudBlazor AppBar customization */
+::deep .mud-appbar {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-sm);
+}
 
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
+/* MudBlazor Drawer customization */
+::deep .mud-drawer {
+    background-color: var(--color-sidebar-bg);
+    color: var(--color-sidebar-text);
+    transition: transform var(--transition-normal); /* T033 - Sidebar animation */
+}
 
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
+::deep .mud-drawer-content {
+    background-color: var(--color-sidebar-bg);
+}
 
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
-    }
+/* Main content area */
+::deep .mud-main-content {
+    background-color: var(--color-bg-secondary);
+    min-height: 100vh;
 }
 
 #blazor-error-ui {
@@ -85,7 +53,7 @@ main {
     padding: 0.6rem 1.25rem 0.7rem 1.25rem;
     position: fixed;
     width: 100%;
-    z-index: 1000;
+    z-index: var(--z-index-fixed);
 }
 
     #blazor-error-ui .dismiss {
@@ -94,3 +62,22 @@ main {
         right: 0.75rem;
         top: 0.5rem;
     }
+
+/* Mobile breakpoint (<768px) - T036 */
+@media (max-width: 767px) {
+    .content-wrapper {
+        padding: var(--spacing-md);
+    }
+
+    /* T041 - Sticky top navigation on mobile */
+    ::deep .mud-appbar {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-index-sticky);
+    }
+
+    /* Hide sidebar by default on mobile, show as overlay */
+    ::deep .mud-drawer {
+        box-shadow: var(--shadow-xl);
+    }
+}

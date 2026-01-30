@@ -1,0 +1,24 @@
+@using MudBlazor
+
+<div class="breadcrumb-wrapper">
+    <MudBreadcrumbs Items="@BreadcrumbItems">
+        <ItemTemplate Context="item">
+            @if (item.Disabled)
+            {
+                <span class="breadcrumb-current">@item.Text</span>
+            }
+            else
+            {
+                <MudLink Href="@item.Href" Class="breadcrumb-link">@item.Text</MudLink>
+            }
+        </ItemTemplate>
+        <SeparatorTemplate>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" />
+        </SeparatorTemplate>
+    </MudBreadcrumbs>
+</div>
+
+@code {
+    [Parameter]
+    public List<BreadcrumbItem> BreadcrumbItems { get; set; } = new();
+}
