@@ -2,14 +2,21 @@
 
 <PageTitle>Counter</PageTitle>
 
+<Breadcrumb BreadcrumbItems="@breadcrumbItems" />
+
 <h1>Counter</h1>
 
 <p role="status">Current count: @currentCount</p>
 
-<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<PrimaryButton OnClick="@IncrementCount">Click me</PrimaryButton>
 
 @code {
     private int currentCount = 0;
+    private List<BreadcrumbItem> breadcrumbItems = new()
+    {
+        new BreadcrumbItem("Home", href: "/"),
+        new BreadcrumbItem("Counter", href: null, disabled: true)
+    };
 
     private void IncrementCount()
     {

@@ -28,6 +28,7 @@ public static class RegisterInfrastructure
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IMaintenanceRecordRepository, MaintenanceRecordRepository>();
         services.AddScoped<IOwnerRepository, OwnerRepository>();
+        services.AddScoped<IUserPreferenceRepository, UserPreferenceRepository>();
         
         return services;
     }

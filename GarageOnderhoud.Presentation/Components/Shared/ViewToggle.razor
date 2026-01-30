@@ -1,0 +1,28 @@
+@using GarageOnderhoud.Domain.Enums
+
+<div class="view-toggle">
+    <MudIconButton Icon="@Icons.Material.Filled.GridView" 
+                   Color="@(CurrentViewMode == ViewMode.Grid ? Color.Primary : Color.Default)"
+                   OnClick="@(() => HandleToggle(ViewMode.Grid))"
+                   aria-label="Grid View" />
+    <MudIconButton Icon="@Icons.Material.Filled.ViewList" 
+                   Color="@(CurrentViewMode == ViewMode.List ? Color.Primary : Color.Default)"
+                   OnClick="@(() => HandleToggle(ViewMode.List))"
+                   aria-label="List View" />
+</div>
+
+@code {
+    [Parameter]
+    public ViewMode CurrentViewMode { get; set; } = ViewMode.Grid;
+
+    [Parameter]
+    public EventCallback<ViewMode> OnViewModeChanged { get; set; }
+
+    private async Task HandleToggle(ViewMode mode)
+    {
+        if (CurrentViewMode != mode)
+        {
+            await OnViewModeChanged.InvokeAsync(mode);
+        }
+    }
+}

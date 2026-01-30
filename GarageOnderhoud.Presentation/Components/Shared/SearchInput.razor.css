@@ -1,0 +1,21 @@
+/* T050 - SearchInput styles */
+::deep .search-input {
+    border-radius: var(--radius-md);
+}
+
+::deep .search-input .mud-input-adornment {
+    color: var(--color-text-secondary);
+}
+
+::deep .search-input .mud-input-root {
+    border-radius: var(--radius-md);
+}
+
+::deep .search-input .mud-input-root:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--color-primary-light);
+}
+
+::deep .search-input input {
+    padding-left: var(--spacing-sm);
+}

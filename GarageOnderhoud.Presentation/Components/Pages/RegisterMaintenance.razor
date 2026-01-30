@@ -5,12 +5,17 @@
 @inject IVehicleService VehicleService
 @inject IMaintenanceRecordService MaintenanceRecordService
 @inject ILogger<RegisterMaintenance> Logger
+@inject NavigationManager NavigationManager
+@inject IDialogService DialogService
+@implements IDisposable
 
 <PageTitle>Onderhoud Registreren</PageTitle>
 
+<Breadcrumb BreadcrumbItems="@breadcrumbItems" />
+
 <h1>Onderhoud Registreren</h1>
 
-<div class="row">
+<div class="row" @onkeydown="HandleKeyDown">
     <div class="col-md-8">
         <!-- License Plate Search -->
         <div class="mb-3">
@@ -48,15 +53,11 @@
         <!-- New Vehicle Registration Form -->
         @if (showNewVehicleForm && selectedVehicleDetails == null)
         {
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Nieuwe Auto Registreren</h5>
-                </div>
-                <div class="card-body">
-                    <EditForm Model="@vehicleForm" OnValidSubmit="HandleCreateVehicle">
-                        <DataAnnotationsValidator />
-                        
-                        <h6>Voertuiggegevens</h6>
+            <Card Title="Nieuwe Auto Registreren" Class="mb-4">
+                <EditForm Model="@vehicleForm" OnValidSubmit="HandleCreateVehicle">
+                    <DataAnnotationsValidator />
+                    
+                    <h6>Voertuiggegevens</h6>
                         <div class="mb-3">
                             <label for="newLicensePlate" class="form-label">Kenteken <span class="text-danger">*</span></label>
                             <InputText id="newLicensePlate" class="form-control" @bind-Value="vehicleForm.LicensePlate" maxlength="20" />
@@ -111,28 +112,23 @@
                             </div>
                         }
 
-                        <button type="submit" class="btn btn-primary me-2" disabled="@isCreatingVehicle">
+                        <PrimaryButton Disabled="@isCreatingVehicle" ButtonType="ButtonType.Submit">
                             @if (isCreatingVehicle)
                             {
                                 <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                             }
                             Auto Registreren
-                        </button>
-                        <button type="button" class="btn btn-secondary" @onclick="CancelNewVehicle">Annuleren</button>
+                        </PrimaryButton>
+                        <SecondaryButton OnClick="@CancelNewVehicle">Annuleren</SecondaryButton>
                     </EditForm>
-                </div>
-            </div>
+                </Card>
         }
 
         <!-- Vehicle Details Display -->
         @if (selectedVehicleDetails != null)
         {
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5>Voertuiggegevens</h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row mb-0">
+            <Card Title="Voertuiggegevens" Class="mb-4">
+                <dl class="row mb-0">
                         <dt class="col-sm-3">Kenteken:</dt>
                         <dd class="col-sm-9">@selectedVehicleDetails.LicensePlate</dd>
                         
@@ -161,17 +157,19 @@
                             <dd class="col-sm-9">@selectedVehicleDetails.Owner.PhoneNumber</dd>
                         </dl>
                     }
-                </div>
+                </Card>
+
+            <!-- Back Button -->
+            <div class="mb-4">
+                <SecondaryButton OnClick="@HandleBackButtonClick" Disabled="@isSubmitting">
+                    <MudIcon Icon="@Icons.Material.Filled.ArrowBack" Class="me-2" /> Terug naar zoeken
+                </SecondaryButton>
             </div>
 
             <!-- Maintenance History -->
             @if (selectedVehicleDetails.MaintenanceHistory.Any())
             {
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5>Onderhoudshistorie</h5>
-                    </div>
-                    <div class="card-body">
+                <Card Title="Onderhoudshistorie" Class="mb-4">
                         <ul class="list-group list-group-flush">
                             @foreach (var record in selectedVehicleDetails.MaintenanceHistory)
                             {
@@ -182,33 +180,31 @@
                                 </li>
                             }
                         </ul>
-                    </div>
-                </div>
+                    </Card>
             }
 
             <!-- Maintenance Entry Form -->
-            <div class="card">
-                <div class="card-header">
-                    <h5>Nieuw Onderhoud Registreren</h5>
-                </div>
-                <div class="card-body">
-                    <EditForm Model="@maintenanceForm" OnValidSubmit="HandleSubmit">
+            <Card Title="Nieuw Onderhoud Registreren">
+                <EditForm Model="@maintenanceForm" OnValidSubmit="HandleSubmit" OnInvalidSubmit="OnFormInvalidSubmit">
                         <DataAnnotationsValidator />
                         
                         <div class="mb-3">
                             <label for="headline" class="form-label">Kop <span class="text-danger">*</span></label>
-                            <InputText id="headline" class="form-control" @bind-Value="maintenanceForm.Headline" maxlength="200" />
+                            <InputText id="headline" class="form-control" @bind-Value="maintenanceForm.Headline" 
+                                      @oninput="@(e => OnFormFieldChanged())" maxlength="200" />
                             <ValidationMessage For="@(() => maintenanceForm.Headline)" />
                         </div>
 
                         <div class="mb-3">
                             <label for="workDescription" class="form-label">Werkzaamheden</label>
-                            <InputTextArea id="workDescription" class="form-control" @bind-Value="maintenanceForm.WorkDescription" rows="4" maxlength="4000" />
+                            <InputTextArea id="workDescription" class="form-control" @bind-Value="maintenanceForm.WorkDescription" 
+                                          @oninput="@(e => OnFormFieldChanged())" rows="4" maxlength="4000" />
                         </div>
 
                         <div class="mb-3">
                             <label for="materialsUsed" class="form-label">Gebruikte Materialen</label>
-                            <InputTextArea id="materialsUsed" class="form-control" @bind-Value="maintenanceForm.MaterialsUsed" rows="3" maxlength="2000" />
+                            <InputTextArea id="materialsUsed" class="form-control" @bind-Value="maintenanceForm.MaterialsUsed" 
+                                          @oninput="@(e => OnFormFieldChanged())" rows="3" maxlength="2000" />
                         </div>
 
                         @if (!string.IsNullOrWhiteSpace(successMessage))
@@ -225,16 +221,15 @@
                             </div>
                         }
 
-                        <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+                        <PrimaryButton Disabled="@isSubmitting" ButtonType="ButtonType.Submit">
                             @if (isSubmitting)
                             {
                                 <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                             }
                             Registreren
-                        </button>
+                        </PrimaryButton>
                     </EditForm>
-                </div>
-            </div>
+                </Card>
         }
     </div>
 </div>
@@ -256,6 +251,16 @@
     
     private MaintenanceFormModel maintenanceForm = new();
     private VehicleFormModel vehicleForm = new();
+    
+    // Phase 7: Unsaved changes tracking
+    private bool hasUnsavedChanges = false;
+    private bool hasValidationErrors = false;
+    
+    private List<BreadcrumbItem> breadcrumbItems = new()
+    {
+        new BreadcrumbItem("Home", href: "/"),
+        new BreadcrumbItem("Onderhoud Registreren", href: null, disabled: true)
+    };
 
     private class MaintenanceFormModel
     {
@@ -409,8 +414,18 @@
             
             var result = await MaintenanceRecordService.CreateAsync(createDto);
             
+            // Safety check: If user clicked "Terug" during submission, ignore result
+            if (selectedVehicleDetails == null)
+            {
+                return; // User already left this context
+            }
+            
             successMessage = "Onderhoud succesvol geregistreerd";
             maintenanceForm = new MaintenanceFormModel(); // Reset form
+            
+            // Phase 7: Clear unsaved changes flag on successful submission
+            hasUnsavedChanges = false;
+            hasValidationErrors = false;
 
             // Refresh vehicle details to show new maintenance record
             selectedVehicleDetails = await VehicleService.GetVehicleDetailsAsync(selectedVehicleDetails.Id);
@@ -419,13 +434,21 @@
         }
         catch (VehicleNotFoundException ex)
         {
-            Logger.LogWarning(ex, "Vehicle not found: {VehicleId}", ex.VehicleId);
-            errorMessage = "Voertuig niet gevonden.";
+            // Only show error if still in context
+            if (selectedVehicleDetails != null)
+            {
+                Logger.LogWarning(ex, "Vehicle not found: {VehicleId}", ex.VehicleId);
+                errorMessage = "Voertuig niet gevonden.";
+            }
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Error creating maintenance record");
-            errorMessage = "Kon niet opslaan, probeer opnieuw.";
+            // Only show error if still in context
+            if (selectedVehicleDetails != null)
+            {
+                Logger.LogError(ex, "Error creating maintenance record");
+                errorMessage = "Kon niet opslaan, probeer opnieuw.";
+            }
         }
         finally
         {
@@ -523,5 +546,190 @@
     public void Dispose()
     {
         debounceTimer?.Dispose();
+        // NavigationManager.LocationChanging -= OnLocationChanging; // Commented out - feature deferred
     }
+
+    /// <summary>
+    /// Handles keyboard shortcuts for the page.
+    /// Processes Escape key to reset to initial state when vehicle is selected.
+    /// </summary>
+    /// <param name="e">Keyboard event arguments</param>
+    private void HandleKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        // Only process Escape key when vehicle is selected and not submitting
+        if (e.Key == "Escape" && selectedVehicleDetails != null && !isSubmitting)
+        {
+            _ = HandleBackButtonClickAsync();
+        }
+    }
+
+    /// <summary>
+    /// Resets the page to its initial state (license plate search screen).
+    /// Clears all vehicle selection, form data, messages, and loading states.
+    /// </summary>
+    private void ResetToInitialState()
+    {
+        // Clear search state
+        searchText = string.Empty;
+        searchResults.Clear();
+        showAutocomplete = false;
+        
+        // Clear selected vehicle
+        selectedVehicleDetails = null;
+        
+        // Clear forms
+        maintenanceForm = new MaintenanceFormModel();
+        vehicleForm = new VehicleFormModel();
+        showNewVehicleForm = false;
+        
+        // Clear messages
+        successMessage = null;
+        errorMessage = null;
+        vehicleErrorMessage = null;
+        
+        // Clear loading states (safety measure)
+        isLoadingVehicle = false;
+        isSubmitting = false;
+        isCreatingVehicle = false;
+        
+        // Force UI update
+        StateHasChanged();
+        
+        // Phase 7: Clear unsaved changes flag after reset
+        hasUnsavedChanges = false;
+        hasValidationErrors = false;
+    }
+
+    /// <summary>
+    /// Handles the back button click with unsaved changes confirmation.
+    /// Phase 7: Shows confirmation dialog if form has unsaved changes.
+    /// </summary>
+    private async Task HandleBackButtonClickAsync()
+    {
+        // Exception: If validation errors are present, bypass confirmation and clear immediately
+        if (hasValidationErrors)
+        {
+            ResetToInitialState();
+            return;
+        }
+
+        // If form has unsaved changes, show confirmation dialog
+        if (hasUnsavedChanges)
+        {
+            var result = await ShowUnsavedChangesDialog();
+            if (result == true) // User clicked "Ja"
+            {
+                ResetToInitialState();
+            }
+            // If result == false (user clicked "Nee"), do nothing - stay on form
+        }
+        else
+        {
+            // No unsaved changes, reset immediately
+            ResetToInitialState();
+        }
+    }
+
+    /// <summary>
+    /// Synchronous wrapper for HandleBackButtonClickAsync (for button OnClick).
+    /// </summary>
+    private void HandleBackButtonClick()
+    {
+        _ = HandleBackButtonClickAsync();
+    }
+
+    /// <summary>
+    /// Shows confirmation dialog for unsaved changes.
+    /// Returns true if user confirms (Ja), false if user cancels (Nee).
+    /// </summary>
+    private async Task<bool> ShowUnsavedChangesDialog()
+    {
+        var parameters = new DialogParameters
+        {
+            ["Message"] = "U heeft niet-opgeslagen wijzigingen. Weet u zeker dat u terug wilt?"
+        };
+
+        var options = new DialogOptions
+        {
+            CloseButton = false,
+            //DisableBackdropClick = true, // Not available in MudBlazor 8.15.0
+            MaxWidth = MaxWidth.Small
+        };
+
+        var dialog = await DialogService.ShowAsync<ConfirmationDialog>("Bevestiging", parameters, options);
+        var result = await dialog.Result;
+
+        return !result.Canceled && result.Data is bool confirmed && confirmed;
+    }
+
+    /// <summary>
+    /// Called when any form field changes to track unsaved changes.
+    /// </summary>
+    private void OnFormFieldChanged()
+    {
+        hasUnsavedChanges = true;
+    }
+
+    /// <summary>
+    /// Called when form validation fails.
+    /// </summary>
+    private void OnFormInvalidSubmit()
+    {
+        hasValidationErrors = true;
+    }
+
+    /// <summary>
+    /// Checks if form has any data entered.
+    /// </summary>
+    private bool HasFormData()
+    {
+        return !string.IsNullOrWhiteSpace(maintenanceForm.Headline) ||
+               !string.IsNullOrWhiteSpace(maintenanceForm.WorkDescription) ||
+               !string.IsNullOrWhiteSpace(maintenanceForm.MaterialsUsed);
+    }
+
+    // TODO Phase 7 - Browser Back Button Interception
+    // NavigationManager.LocationChanging is not available in current .NET/Blazor version
+    // This feature is deferred for future implementation when upgrading to .NET 9+
+    
+    /*
+    /// <summary>
+    /// Lifecycle hook to register browser navigation interception.
+    /// Phase 7: Intercepts browser back button to match "Terug" button behavior.
+    /// </summary>
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            NavigationManager.LocationChanging += OnLocationChanging;
+        }
+    }
+
+    /// <summary>
+    /// Handles browser navigation events (including back button).
+    /// Shows same confirmation dialog as "Terug" button if unsaved changes exist.
+    /// </summary>
+    private async void OnLocationChanging(object? sender, LocationChangingContext context)
+    {
+        // Only intercept if we have a selected vehicle and unsaved changes
+        if (selectedVehicleDetails != null && hasUnsavedChanges && !hasValidationErrors)
+        {
+            // Prevent navigation temporarily
+            context.PreventNavigation();
+
+            // Show confirmation dialog
+            var result = await ShowUnsavedChangesDialog();
+            
+            if (result == true) // User confirmed - allow navigation
+            {
+                // Clear state before allowing navigation
+                ResetToInitialState();
+                
+                // Resume navigation
+                NavigationManager.NavigateTo(context.TargetLocation);
+            }
+            // If user canceled (result == false), navigation is already prevented
+        }
+    }
+    */
 }

@@ -1,0 +1,42 @@
+@* T049 - SearchInput component - MudTextField wrapper with magnifying glass icon *@
+<MudTextField @bind-Value="@Value"
+              Label="@Label"
+              Placeholder="@Placeholder"
+              Adornment="Adornment.Start"
+              AdornmentIcon="@Icons.Material.Filled.Search"
+              Variant="Variant.Outlined"
+              Class="@($"search-input {Class}")"
+              Disabled="@Disabled" />
+
+@code {
+    private string? _value;
+
+    [Parameter]
+    public string? Value 
+    { 
+        get => _value; 
+        set
+        {
+            if (_value != value)
+            {
+                _value = value;
+                ValueChanged.InvokeAsync(value);
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? Placeholder { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+}

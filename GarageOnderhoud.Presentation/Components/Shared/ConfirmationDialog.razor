@@ -1,0 +1,33 @@
+@* 
+    Confirmation Dialog Component
+    Used for displaying yes/no confirmation prompts
+    Phase 7: Used for unsaved changes confirmation in maintenance registration
+*@
+
+<MudDialog>
+    <DialogContent>
+        <MudText>@Message</MudText>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Nee</MudButton>
+        <MudButton OnClick="Confirm" Color="Color.Primary" Variant="Variant.Filled">Ja</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private MudBlazor.IDialogReference? Dialog { get; set; }
+
+    [Parameter]
+    public string Message { get; set; } = "Weet u het zeker?";
+
+    private void Confirm()
+    {
+        Dialog?.Close(DialogResult.Ok(true));
+    }
+
+    private void Cancel()
+    {
+        Dialog?.Close(DialogResult.Cancel());
+    }
+}

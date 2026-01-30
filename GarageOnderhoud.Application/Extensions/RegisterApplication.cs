@@ -19,6 +19,8 @@ public static class RegisterApplication
         // Register services
         services.AddScoped<IVehicleService, VehicleService>();
         services.AddScoped<IMaintenanceRecordService, MaintenanceRecordService>();
+        services.AddScoped<IUserPreferenceService, UserPreferenceService>();
+        services.AddScoped<ISessionStorageService, SessionStorageService>();
         
         // Register Dutch license plate formatter as singleton (stateless, thread-safe)
         services.AddSingleton<IDutchLicensePlateFormatter, DutchLicensePlateFormatter>();

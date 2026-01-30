@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Owner> Owners => Set<Owner>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,16 @@ public class AppDbContext : DbContext
             entity.Property(e => e.WorkDescription).HasMaxLength(4000);
             entity.Property(e => e.MaterialsUsed).HasMaxLength(2000);
             entity.HasQueryFilter(e => e.DeletedDate == null);
+        });
+
+        // UserPreference configuration
+        modelBuilder.Entity<UserPreference>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.Key).IsUnique();
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Value).IsRequired().HasMaxLength(500);
+            entity.HasQueryFilter(e => e.DeletedDate == null); // Soft delete filter
         });
 
         // Seed data for development testing if enabled

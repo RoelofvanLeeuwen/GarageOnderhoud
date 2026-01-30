@@ -1,0 +1,39 @@
+.breadcrumb-wrapper {
+    padding: var(--spacing-sm, 8px) 0;
+    margin-bottom: var(--spacing-md, 16px);
+}
+
+.breadcrumb-link {
+    color: var(--color-text-secondary, #6b7280);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 150ms ease-in-out;
+}
+
+.breadcrumb-link:hover {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: underline;
+}
+
+.breadcrumb-current {
+    color: var(--color-text-primary, #1f2937);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+@media (max-width: 767px) {
+    .breadcrumb-wrapper {
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .breadcrumb-wrapper ::deep .mud-breadcrumbs {
+        flex-wrap: nowrap;
+    }
+
+    .breadcrumb-wrapper ::deep .mud-breadcrumb-item:not(:first-child):not(:last-child) {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

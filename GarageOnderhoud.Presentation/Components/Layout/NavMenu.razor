@@ -1,24 +1,27 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Garage Onderhoud</a>
-    </div>
-</div>
+﻿<MudNavMenu>
+    <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home" OnClick="@OnItemClick">
+        Home
+    </MudNavLink>
+    
+    <MudNavLink Href="onderhoud-registreren" Icon="@Icons.Material.Filled.AddBox" OnClick="@OnItemClick">
+        Onderhoud Registreren
+    </MudNavLink>
+    
+    <MudNavLink Href="counter" Icon="@Icons.Material.Filled.Add" OnClick="@OnItemClick">
+        Counter
+    </MudNavLink>
+    
+    <MudNavLink Href="weather" Icon="@Icons.Material.Filled.Cloud" OnClick="@OnItemClick">
+        Weather
+    </MudNavLink>
+</MudNavMenu>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+@code {
+    [Parameter]
+    public EventCallback OnNavItemClick { get; set; }
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="onderhoud-registreren">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Onderhoud Registreren
-            </NavLink>
-        </div>
-    </nav>
-</div>
-
+    private async Task OnItemClick()
+    {
+        await OnNavItemClick.InvokeAsync();
+    }
+}

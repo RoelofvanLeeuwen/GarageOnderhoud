@@ -1,0 +1,25 @@
+/* T046 - SecondaryButton styles */
+::deep .secondary-button {
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+    background-color: transparent;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-weight: var(--font-weight-medium);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+    min-height: var(--touch-target-min);
+    text-transform: none;
+}
+
+::deep .secondary-button:hover:not(:disabled) {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-hover);
+}
+
+::deep .secondary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    border-color: var(--color-border-medium);
+    color: var(--color-text-tertiary);
+}

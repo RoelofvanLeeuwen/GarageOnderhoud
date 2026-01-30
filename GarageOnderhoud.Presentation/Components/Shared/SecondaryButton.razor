@@ -1,0 +1,29 @@
+@* T045 - SecondaryButton component - MudButton wrapper with Variant.Outlined *@
+<MudButton Variant="Variant.Outlined" 
+           Color="Color.Primary" 
+           ButtonType="@ButtonType"
+           OnClick="@OnClick"
+           Disabled="@Disabled"
+           Class="@($"secondary-button {Class}")">
+    @ChildContent
+</MudButton>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Specifies the button type. Use ButtonType.Submit for form submission buttons.
+    /// </summary>
+    [Parameter]
+    public ButtonType ButtonType { get; set; } = ButtonType.Button;
+}
